@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIYAKO - NEBULA & NULL.EXECUTIVE</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Firebase App dan Firestore (versi kompatibel CDN) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+        body {
+            background-color: #050508;
+            font-family: 'Rajdhani', sans-serif;
+            color: #ffffff;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Transisi Antar Halaman */
+        .page {
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            overflow-y: auto;
+        }
+
+        .page-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.97);
+            z-index: 0;
+        }
+
+        .page-active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+            z-index: 10;
+        }
+
+        /* LOGIN PAGE STYLE */
+        .login-bg {
+            background-image: radial-gradient(circle at center, #111424 0%, #04050a 100%);
+        }
+
+        .brand-title {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.2em;
+            text-shadow: 0 0 12px rgba(239, 68, 68, 0.45);
+        }
+
+        .avatar-glow {
+            box-shadow: 0 0 30px 6px rgba(239, 68, 68, 0.5);
+            background-color: #000000;
+        }
+
+        .glass-card {
+            background: rgba(14, 16, 28, 0.85);
+            border: 1.5px solid rgba(239, 68, 68, 0.15);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(239, 68, 68, 0.05);
+            backdrop-filter: blur(12px);
+        }
+
+        .input-glow:focus-within {
+            border-color: rgba(239, 68, 68, 0.5);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.25);
+        }
+
+        .btn-authenticate {
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 50%, #b91c1c 100%);
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.45);
+            font-family: 'Orbitron', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .btn-authenticate:hover {
+            box-shadow: 0 0 35px rgba(239, 68, 68, 0.75);
+            transform: scale(1.02);
+        }
+
+        .premium-badge {
+            border: 1.5px solid rgba(239, 68, 68, 0.35);
+            background: rgba(239, 68, 68, 0.08);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.15);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* VIDEO LOADING STYLE */
+        .video-container {
+            background-color: #000000;
+        }
+
+        .fullscreen-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* DASHBOARD STYLE */
+        .miyako-font-title {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.15em;
+        }
+
+        .dashboard-card {
+            background: linear-gradient(145deg, #161525 0%, #100f1a 100%);
+            border: 1px solid rgba(139, 92, 246, 0.12);
+        }
+
+        /* Bar Merah Dekoratif */
+        .section-bar::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 18px;
+            background-color: #f43f5e;
+            border-radius: 2px;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        /* Desain Tab Navigasi Bawah */
+        .bottom-nav {
+            background: rgba(8, 8, 14, 0.95);
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Slider bug kustom scroll */
+        .bug-slider {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            padding-bottom: 8px;
+        }
+
+        .bug-card {
+            flex-shrink: 0;
+            width: 130px;
+            scroll-snap-align: start;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* BUG AKTIF NEON MERAH */
+        .bug-card-active {
+            border-color: rgba(239, 68, 68, 0.8) !important;
+            background: rgba(239, 68, 68, 0.1) !important;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.35) !important;
+        }
+
+        /* TOMBOL EXECUTE ATTACK NEON MERAH */
+        .btn-execute-neon {
+            background: #0f0b12;
+            border: 1.5px solid #ef4444;
+            color: #ef4444;
+            text-shadow: 0 0 10px rgba(239, 68, 68, 0.8), 0 0 20px rgba(239, 68, 68, 0.4);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.2), inset 0 0 10px rgba(239, 68, 68, 0.1);
+            transition: all 0.3s ease-in-out;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .btn-execute-neon:hover:not(:disabled) {
+            background: #ef4444;
+            color: #ffffff;
+            text-shadow: none;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .btn-execute-neon:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            border-color: #374151;
+            color: #4b5563;
+            text-shadow: none;
+            box-shadow: none;
+        }
+
+        /* POPUP BUG TERKIRIM SESUAI SCREENSHOT */
+        .popup-success-backdrop {
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+        }
+
+        .popup-success-card {
+            background: linear-gradient(180deg, #1f2230 0%, #11131c 100%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        .circle-check-green {
+            background-color: #10b981;
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-selesai-green {
+            background-color: #10b981;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+            font-family: 'Orbitron', sans-serif;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .btn-selesai-green:hover {
+            background-color: #059669;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.5);
+            transform: scale(1.02);
+        }
+
+        /* TEXT WATERMARK */
+        .watermark-font {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.15em;
+        }
+
+        /* Chat Scrollbar */
+        .chat-container::-webkit-scrollbar {
+            width: 3px;
+        }
+        .chat-container::-webkit-scrollbar-thumb {
+            background: rgba(239, 68, 68, 0.3);
+            border-radius: 9px;
+        }
+
+        /* Custom Floating Toast */
+        #toastContainer {
+            z-index: 100;
+            pointer-events: none;
+        }
+        .toast-active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CONTAINER UNTUK TOAST NOTIFIKASI KUSTOM (PENGGANTI BROWSER ALERT) -->
+    <div id="toastContainer" class="fixed top-5 left-1/2 -translate-x-1/2 w-11/12 max-w-sm flex flex-col gap-3"></div>
+
+    <!-- ================= SCREEN 1: LOGIN (UTAMA) ================= -->
+    <div id="loginPage" class="page login-bg p-6 flex flex-col justify-center items-center page-active">
+        
+        <div class="w-full max-w-md flex flex-col items-center">
+            <!-- Bagian Foto Bulat Das1.jpg -->
+            <div class="relative mb-6">
+                <div class="w-28 h-28 rounded-full overflow-hidden border border-red-500/40 avatar-glow flex items-center justify-center bg-black/80">
+                    <img src="das1.jpg" alt="Logo Utama" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=400';">
+                </div>
+            </div>
+
+            <!-- Judul NULL.EXECUTIVE -->
+            <h1 class="brand-title text-2xl md:text-3xl font-extrabold text-center mb-4 tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-white via-red-200 to-red-400">
+                NULL<span class="text-red-500">.</span>EXECUTIVE
+            </h1>
+
+            <!-- Badge Premium Security Suite -->
+            <div class="premium-badge flex items-center gap-2 px-6 py-2 rounded-full mb-8">
+                <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400 animate-pulse"></i>
+                <span class="text-xs font-bold tracking-widest text-red-100">PREMIUM SECURITY SUITE</span>
+            </div>
+
+            <!-- Kartu Form Login -->
+            <div class="glass-card w-full rounded-3xl p-6 mb-6">
+                <form id="loginForm" onsubmit="handleLoginValidation(event)">
+                    
+                    <!-- Input Username -->
+                    <div class="mb-5">
+                        <div class="input-glow flex items-center bg-[#070912] border border-gray-800/80 rounded-2xl px-4 py-4 transition-all duration-300">
+                            <i data-lucide="user" class="w-5 h-5 text-red-500 mr-3"></i>
+                            <input type="text" id="username" placeholder="USERNAME" required autocomplete="off"
+                                class="bg-transparent w-full focus:outline-none text-white placeholder-gray-600 font-semibold tracking-wider text-sm uppercase">
+                        </div>
+                    </div>
+
+                    <!-- Input Password -->
+                    <div class="mb-8">
+                        <div class="input-glow flex items-center bg-[#070912] border border-gray-800/80 rounded-2xl px-4 py-4 transition-all duration-300">
+                            <i data-lucide="lock" class="w-5 h-5 text-red-500 mr-3"></i>
+                            <input type="password" id="password" placeholder="PASSWORD" required
+                                class="bg-transparent w-full focus:outline-none text-white placeholder-gray-600 font-semibold tracking-wider text-sm">
+                            <!-- Toggle Sembunyikan/Tampilkan Sandi -->
+                            <button type="button" onclick="togglePasswordVisibility()" class="focus:outline-none ml-2">
+                                <i id="eyeIcon" data-lucide="eye-off" class="w-5 h-5 text-gray-500 hover:text-red-400 transition-colors"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Authenticate -->
+                    <button type="submit" class="btn-authenticate w-full py-4 rounded-2xl flex items-center justify-center gap-3 text-white font-bold tracking-widest text-base uppercase">
+                        <span>AUTHENTICATE</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Pesan Error/Status Kustom -->
+            <div id="statusMessage" class="hidden w-full p-4 mb-4 rounded-xl text-center text-sm font-semibold border transition-all"></div>
+
+            <!-- Footer Enkripsi Info -->
+            <div class="flex flex-col items-center gap-2 text-center text-gray-500 text-xs tracking-widest mt-2">
+                <div class="flex items-center gap-2">
+                    <div class="h-px w-8 bg-gray-800"></div>
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-gray-400"></i>
+                        <span>256-BIT ENCRYPTED</span>
+                    </div>
+                    <div class="h-px w-8 bg-gray-800"></div>
+                </div>
+                
+                <div class="flex items-center gap-2 text-[10px] font-mono mt-1">
+                    <span class="text-red-500/70">v3.0.0</span>
+                    <span class="text-gray-700">•</span>
+                    <span class="flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                        <span>SECURE CONNECTION</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ================= SCREEN 2: VIDEO LOADING SCREEN ================= -->
+    <div id="videoPage" class="page video-container flex flex-col justify-center items-center page-hidden">
+        <video id="loadingVideo" class="fullscreen-video" preload="auto" playsinline>
+            <source src="vidioloading.mp4" type="video/mp4">
+            <source src="https://assets.mixkit.co/videos/preview/mixkit-cyberpunk-computer-screen-loading-hud-animation-43098-large.mp4" type="video/mp4">
+            Browser Anda tidak mendukung tag video.
+        </video>
+
+        <!-- Informasi Overlay di atas video -->
+        <div class="absolute bottom-10 left-0 right-0 text-center pointer-events-none z-50">
+            <p class="text-red-500 tracking-[0.3em] font-bold text-sm uppercase animate-pulse mb-2" style="font-family: 'Orbitron', sans-serif;">
+                DECRYPTING SECURITY KEY...
+            </p>
+            <p class="text-gray-400 text-xs font-mono">PLEASE WAIT</p>
+        </div>
+    </div>
+
+
+    <!-- ================= SCREEN 3: HOME DASHBOARD (MIYAKO - NEBULA) ================= -->
+    <div id="dashboardPage" class="page bg-[#08080f] pb-24 page-hidden">
+        
+        <!-- Header Utama -->
+        <div class="w-full bg-[#0d0c15] border-b border-gray-900/60 px-5 py-4 flex items-center justify-between sticky top-0 z-50">
+            <div class="flex items-center gap-4">
+                <button onclick="openMiyakoMenu()" class="text-gray-300 hover:text-white transition-colors">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+                <h2 class="text-white font-extrabold text-lg miyako-font-title">
+                    MIYAKO - NEBULA
+                </h2>
+            </div>
+            <button onclick="logOut()" class="text-gray-400 hover:text-red-400 flex items-center gap-1 text-sm border border-gray-800 px-3 py-1 rounded-lg">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+
+        <div class="max-w-xl mx-auto p-4 space-y-6">
+
+            <!-- Welcome Banner Card -->
+            <div class="dashboard-card rounded-2xl p-5 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-violet-600/10 border border-violet-500/20 flex items-center justify-center text-violet-400 shadow-[0_0_15px_rgba(139,92,246,0.1)]">
+                    <i data-lucide="layout-grid" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="text-[11px] text-gray-500 font-mono tracking-wider uppercase">Welcome back</span>
+                    <h3 class="text-white text-lg font-bold tracking-wide">Miyako - Four</h3>
+                </div>
+            </div>
+
+            <!-- Seksi: LATEST NEWS -->
+            <div class="space-y-3">
+                <h4 class="section-bar text-xs font-bold tracking-widest text-gray-400 uppercase">LATEST NEWS</h4>
+                
+                <div class="flex gap-4 overflow-x-auto pb-2 scroll-smooth">
+                    <!-- Berita Ke-1 (anime1.jpg) -->
+                    <div class="flex-shrink-0 w-72 dashboard-card rounded-2xl overflow-hidden relative group">
+                        <div class="w-full h-40 overflow-hidden relative">
+                            <img src="anime1.jpg" alt="Berita 1" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&q=80&w=400';">
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#08080f] via-[#08080f]/45 to-transparent"></div>
+                        </div>
+                        <div class="p-4 absolute bottom-0 left-0 right-0">
+                            <h5 class="text-cyan-400 text-sm font-bold tracking-wide">Miyako</h5>
+                            <p class="text-xs text-gray-400 font-mono">Buy Access Chat @rexxpriv</p>
+                        </div>
+                    </div>
+
+                    <!-- Berita Ke-2 (anime2.jpg) -->
+                    <div class="flex-shrink-0 w-72 dashboard-card rounded-2xl overflow-hidden relative group">
+                        <div class="w-full h-40 overflow-hidden relative">
+                            <img src="anime2.jpg" alt="Berita 2" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&q=80&w=400';">
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#08080f] via-[#08080f]/45 to-transparent"></div>
+                        </div>
+                        <div class="p-4 absolute bottom-0 left-0 right-0">
+                            <h5 class="text-cyan-400 text-sm font-bold tracking-wide">Miyako</h5>
+                            <p class="text-xs text-gray-400 font-mono">Please Join Community</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seksi: ACCOUNT STATISTICS -->
+            <div class="space-y-3">
+                <h4 class="section-bar text-xs font-bold tracking-widest text-gray-400 uppercase">ACCOUNT STATISTICS</h4>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="dashboard-card rounded-2xl p-4 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-pink-500/10 flex items-center justify-center text-pink-500">
+                            <i data-lucide="user" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-gray-500 font-semibold uppercase block">Username</span>
+                            <span class="text-pink-500 font-bold text-sm tracking-wide" id="displayUsername">riski12</span>
+                        </div>
+                    </div>
+
+                    <!-- Role Card: Developer -->
+                    <div class="dashboard-card rounded-2xl p-4 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-red-500/10 flex items-center justify-center text-red-500">
+                            <i data-lucide="shield" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-gray-500 font-semibold uppercase block">Role</span>
+                            <span class="text-white font-bold text-sm tracking-wide" id="displayRole">Developer</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card rounded-2xl p-4 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500">
+                        <i data-lucide="calendar" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-gray-500 font-semibold uppercase block">Account Expires</span>
+                        <span class="text-amber-400 font-bold text-sm tracking-widest font-mono">permanent</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seksi: QUICK ACTIONS & ONLINE USERS -->
+            <div class="space-y-3">
+                <h4 class="section-bar text-xs font-bold tracking-widest text-gray-400 uppercase">QUICK ACTIONS & SYSTEM</h4>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Online Users Card -->
+                    <div class="dashboard-card rounded-2xl p-4 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-violet-500/10 flex items-center justify-center text-violet-400">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-gray-500 font-semibold uppercase block">Online Users</span>
+                            <span class="text-white font-bold text-lg font-mono">1</span>
+                        </div>
+                    </div>
+
+                    <!-- Active Senders Card -->
+                    <div class="dashboard-card rounded-2xl p-4 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-violet-500/10 flex items-center justify-center text-violet-400">
+                            <i data-lucide="link" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-gray-500 font-semibold uppercase block">Active Senders</span>
+                            <span class="text-white font-bold text-lg font-mono" id="displayActiveSendersCount">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <button class="dashboard-card rounded-2xl p-4 flex flex-col justify-center items-center gap-2 text-center hover:border-violet-500/45 transition-all group">
+                        <div class="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center text-violet-400 group-hover:scale-110 transition-transform">
+                            <i data-lucide="message-square-plus" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-xs font-bold tracking-wide text-gray-300">My Senders</span>
+                    </button>
+                    <button class="dashboard-card rounded-2xl p-4 flex flex-col justify-center items-center gap-2 text-center hover:border-violet-500/45 transition-all group">
+                        <div class="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center text-violet-400 group-hover:scale-110 transition-transform">
+                            <i data-lucide="terminal" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-xs font-bold tracking-wide text-gray-300">Web Console</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= SCREEN 4: WHATSAPP PANEL (SENDER W/ PAIRING) ================= -->
+    <div id="whatsappPage" class="page bg-[#08080f] pb-24 page-hidden">
+        
+        <!-- Header Whatsapp Panel -->
+        <div class="w-full bg-[#0d0c15] border-b border-gray-900/60 px-5 py-4 flex items-center justify-between sticky top-0 z-50">
+            <div class="flex items-center gap-4">
+                <button onclick="openMiyakoMenu()" class="text-gray-300 hover:text-white transition-colors">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+                <h2 class="text-white font-extrabold text-sm tracking-widest uppercase" style="font-family: 'Orbitron', sans-serif;">
+                    NULL.EXECUTIVE
+                </h2>
+            </div>
+            <div class="flex items-center gap-3">
+                <button class="text-gray-400 hover:text-white transition-colors">
+                    <i data-lucide="headphones" class="w-5 h-5"></i>
+                </button>
+                <button class="w-7 h-7 rounded-full bg-gray-800 overflow-hidden border border-red-500/30">
+                    <img src="das1.jpg" alt="User" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=100';">
+                </button>
+            </div>
+        </div>
+
+        <div class="max-w-xl mx-auto p-4 space-y-5">
+            
+            <!-- Video Banner Utama (anime4.mp4) - TANPA LOGO LIVE & TANPA PAUSE -->
+            <div class="dashboard-card rounded-2xl overflow-hidden relative group">
+                <div class="w-full h-44 bg-black relative pointer-events-none">
+                    <!-- Video anime4.mp4 terputar otomatis tanpa kontrol manual -->
+                    <video id="panelVideo" class="w-full h-full object-cover" loop muted playsinline autoplay>
+                        <source src="anime4.mp4" type="video/mp4">
+                        <source src="https://assets.mixkit.co/videos/preview/mixkit-cyberpunk-computer-screen-loading-hud-animation-43098-large.mp4" type="video/mp4">
+                        Browser Anda tidak mendukung tag video.
+                    </video>
+                </div>
+                <div class="p-4 bg-[#0e0d17]/90">
+                    <h3 class="text-white text-base font-extrabold tracking-wide" style="font-family: 'Orbitron', sans-serif;">
+                        One Tap, One Dead
+                    </h3>
+                </div>
+            </div>
+
+            <!-- Private Sender Card (Interaktif, Wajib Ditautkan Pertama Kali) -->
+            <div class="dashboard-card rounded-2xl p-5 border border-gray-800/80 bg-[#100f1a]/80" id="senderContainer">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-start gap-4">
+                        <div id="senderStatusColor" class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400">
+                            <i data-lucide="lock" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-white text-sm font-bold tracking-widest uppercase" style="font-family: 'Orbitron', sans-serif;">PRIVATE SENDER</h4>
+                            <p class="text-xs text-gray-500 font-mono" id="senderStatusText">0 Sender tersedia (Belum tertaut)</p>
+                        </div>
+                    </div>
+                    <!-- Tombol Add Sender -->
+                    <button onclick="openAddSenderModal()" id="btnAddSender" class="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-lg transition-all flex items-center gap-1">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Add Sender</span>
+                    </button>
+                </div>
+
+                <!-- Preview Status Hubungan WA -->
+                <div id="senderConnectedPreview" class="flex flex-col items-center justify-center py-6 text-center border border-dashed border-gray-800 rounded-xl bg-[#08080f]/50">
+                    <i data-lucide="smartphone" class="w-8 h-8 text-gray-600 mb-2"></i>
+                    <p class="text-gray-400 text-xs font-semibold mb-1">Tidak ada private sender</p>
+                    <p class="text-[10px] text-gray-600 font-mono">Tambahkan perangkat pengirim nomor di atas</p>
+                </div>
+            </div>
+
+            <!-- Pilihan Target Buttons (Number / Group) -->
+            <div class="grid grid-cols-2 gap-3 bg-[#0d0c15] p-1.5 rounded-2xl border border-gray-900">
+                <button id="targetNumberBtn" onclick="setTargetType('number')" class="py-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold uppercase transition-all bg-red-600/95 text-white shadow-lg shadow-red-600/10">
+                    <i data-lucide="smartphone" class="w-4 h-4"></i>
+                    <span>NUMBER</span>
+                </button>
+                <button id="targetGroupBtn" onclick="setTargetType('group')" class="py-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold text-gray-500 hover:text-gray-300 transition-all uppercase">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>GROUP</span>
+                </button>
+            </div>
+
+            <!-- Attack Panel Box -->
+            <div class="dashboard-card rounded-2xl p-5 border border-red-500/10">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="smartphone" class="w-5 h-5 text-red-500"></i>
+                    <h4 class="text-white text-sm font-bold tracking-wider" style="font-family: 'Orbitron', sans-serif;">Attack Panel</h4>
+                    <span id="panelSenderBadge" class="ml-auto bg-gray-800/80 text-gray-500 text-[10px] font-mono px-2 py-0.5 rounded border border-gray-700/50">NO SENDER</span>
+                </div>
+                
+                <div class="space-y-2">
+                    <label class="text-[10px] text-gray-500 font-mono uppercase block tracking-wider">Target Number (Wajib Diawali '+')</label>
+                    <div class="flex items-center bg-[#070912] border border-red-900/30 rounded-xl px-4 py-3.5 focus-within:border-red-500/40 transition-all">
+                        <input type="text" id="targetInput" oninput="checkInputPlus(this)" placeholder="e.g. +628xxxxxxxxxxx" class="bg-transparent w-full focus:outline-none text-white text-xs font-mono placeholder-gray-700 tracking-widest">
+                    </div>
+                </div>
+            </div>
+
+            <!-- PILIH BUG SECTION -->
+            <div class="space-y-3">
+                <div class="flex items-center gap-1.5 text-red-500">
+                    <i data-lucide="bug" class="w-4 h-4 fill-red-500/10 animate-bounce"></i>
+                    <h4 class="text-xs font-bold tracking-widest uppercase">PILIH BUG</h4>
+                </div>
+
+                <!-- Horizontal Slide Box Bug -->
+                <div class="bug-slider">
+                    <!-- Bug 1 (Delay Hard) - Aktif Default -->
+                    <div id="bugDelayHard" onclick="selectBug(this, 'DELAY HARD')" class="bug-card bug-card-active dashboard-card rounded-2xl p-4 flex flex-col justify-between h-28 cursor-pointer border-red-500/40 bg-red-600/5 shadow-lg shadow-red-600/5">
+                        <i data-lucide="bug" class="w-5 h-5 text-red-500"></i>
+                        <div>
+                            <span class="text-[10px] font-extrabold tracking-wide uppercase text-white block">DELAY HARD</span>
+                            <span class="text-[9px] text-red-400 font-medium block mt-0.5">(rekomen)</span>
+                        </div>
+                    </div>
+
+                    <!-- Bug 2 (Spam UI) -->
+                    <div id="bugSpamUI" onclick="selectBug(this, 'SPAM UI')" class="bug-card dashboard-card rounded-2xl p-4 flex flex-col justify-between h-28 cursor-pointer">
+                        <i data-lucide="bug" class="w-5 h-5 text-red-500/50"></i>
+                        <div>
+                            <span class="text-[10px] font-extrabold tracking-wide uppercase text-gray-400 block">SPAM UI</span>
+                        </div>
+                    </div>
+
+                    <!-- Bug 3 (Kill) -->
+                    <div id="bugKill" onclick="selectBug(this, 'KILL')" class="bug-card dashboard-card rounded-2xl p-4 flex flex-col justify-between h-28 cursor-pointer">
+                        <i data-lucide="bug" class="w-5 h-5 text-red-500/50"></i>
+                        <div>
+                            <span class="text-[10px] font-extrabold tracking-wide uppercase text-gray-400 block">KILL</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Warning Box Card -->
+            <div class="dashboard-card rounded-2xl p-4 border border-amber-500/10 bg-amber-500/5 flex gap-4">
+                <div class="w-9 h-9 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500 flex-shrink-0">
+                    <i data-lucide="gavel" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h5 class="text-amber-500 text-xs font-bold tracking-wider uppercase mb-0.5" style="font-family: 'Orbitron', sans-serif;">Peringatan</h5>
+                    <p class="text-[10px] text-gray-400 font-medium leading-relaxed">
+                        Gunakan tool ini dengan bijak. Penyalahgunaan akan berakibat pada pemblokiran akses.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Execute Button (TEKS MERAH NEON BERCAHAYA) -->
+            <button onclick="triggerAttack()" class="btn-execute-neon w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-black tracking-widest text-sm uppercase">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>EXECUTE ATTACK</span>
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= SCREEN 5: MENU HAMBURGER (MIYAKO OWNER) ================= -->
+    <div id="menuPage" class="page bg-[#07060d] p-6 z-50 page-hidden">
+        <div class="max-w-md mx-auto h-full flex flex-col justify-between">
+            
+            <div class="flex items-center mb-6">
+                <button onclick="closeMiyakoMenu()" class="text-gray-400 hover:text-white transition-colors flex items-center justify-center w-10 h-10 rounded-xl bg-gray-900 border border-gray-800">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 space-y-6 overflow-y-auto pr-1">
+                <div class="w-full rounded-2xl overflow-hidden border border-gray-800/50 shadow-2xl relative">
+                    <img src="anime3.jpg" alt="Miyako Owner Image" class="w-full h-48 object-cover" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&q=80&w=400';">
+                </div>
+
+                <div>
+                    <h3 class="text-white text-3xl font-black tracking-widest" style="font-family: 'Orbitron', sans-serif;">MIYAKO</h3>
+                    <div class="inline-block bg-red-950/80 border border-red-500/30 text-red-500 text-[10px] font-black tracking-[0.2em] px-3 py-1 rounded-md mt-2 uppercase" style="font-family: 'Orbitron', sans-serif;">
+                        OWNER
+                    </div>
+                </div>
+
+                <nav class="space-y-3 font-semibold tracking-wider text-base">
+                    <button onclick="navigateFromMenu('dashboardPage')" class="w-full flex items-center gap-4 py-3.5 px-4 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i data-lucide="home" class="w-5 h-5 text-gray-500"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <button class="w-full flex items-center gap-4 py-3.5 px-4 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i data-lucide="user" class="w-5 h-5 text-gray-500"></i>
+                        <span>Profile</span>
+                    </button>
+                    <button onclick="navigateFromMenu('whatsappPage')" class="w-full flex items-center gap-4 py-3.5 px-4 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i data-lucide="zap" class="w-5 h-5 text-gray-500"></i>
+                        <span>Execution</span>
+                    </button>
+                    <!-- Tombol Admin Menu -->
+                    <button onclick="navigateFromMenu('adminPage')" class="w-full flex items-center gap-4 py-3.5 px-4 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i data-lucide="lock" class="w-5 h-5 text-gray-500"></i>
+                        <span>Admin Menu</span>
+                    </button>
+                    <!-- Tombol Chat Public -->
+                    <button onclick="navigateFromMenu('chatPage')" class="w-full flex items-center gap-4 py-3.5 px-4 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i data-lucide="message-circle" class="w-5 h-5 text-gray-500"></i>
+                        <span>Chat public</span>
+                    </button>
+                    <button class="w-full flex items-center gap-4 py-3.5 px-4 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                        <i data-lucide="users" class="w-5 h-5 text-gray-500"></i>
+                        <span>Support</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="pt-6 border-t border-gray-900 mt-4 space-y-4">
+                <div class="space-y-1 text-left">
+                    <span class="text-[10px] text-red-500 font-bold tracking-widest uppercase block" style="font-family: 'Orbitron', sans-serif;">DEVELOPMENT INFO</span>
+                    <p class="text-xs text-gray-500 font-mono">@rexxpriv - Dev Base</p>
+                    <p class="text-xs text-gray-500 font-mono">@Putazx - Inspirasi</p>
+                </div>
+
+                <button onclick="logOutSystem()" class="w-full py-4 border border-red-500/20 bg-red-600/5 hover:bg-red-600/15 text-red-500 font-bold tracking-widest text-xs uppercase flex items-center justify-center gap-2 rounded-xl transition-all" style="font-family: 'Orbitron', sans-serif;">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span>LOGOUT SYSTEM</span>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ================= SCREEN 6: CHAT PUBLIC ROOM ================= -->
+    <div id="chatPage" class="page bg-[#08080f] pb-24 page-hidden">
+        
+        <!-- Header Chat -->
+        <div class="w-full bg-[#0d0c15] border-b border-gray-900/60 px-5 py-4 flex items-center sticky top-0 z-50">
+            <button onclick="navigateFromMenu('dashboardPage')" class="text-gray-400 hover:text-white mr-4">
+                <i data-lucide="arrow-left" class="w-6 h-6"></i>
+            </button>
+            <div>
+                <h2 class="text-white font-extrabold text-base tracking-wider" style="font-family: 'Orbitron', sans-serif;">
+                    CHAT PUBLIC
+                </h2>
+                <span class="text-[10px] text-red-500 font-semibold uppercase tracking-wider block">Global Server Room</span>
+            </div>
+            <div class="ml-auto flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-gray-500 text-xs font-mono uppercase">Online</span>
+            </div>
+        </div>
+
+        <!-- Room Chat Box -->
+        <div class="max-w-xl mx-auto flex flex-col h-[calc(100vh-140px)] p-4 justify-between">
+            
+            <!-- Chat Container (High-speed Loading) -->
+            <div id="chatContainer" class="chat-container flex-1 overflow-y-auto space-y-4 pr-1 pb-4 flex flex-col">
+                <!-- Sambutan Default Room -->
+                <div class="p-4 bg-red-950/20 border border-red-500/10 rounded-2xl text-center">
+                    <p class="text-xs text-red-400 font-medium">Selamat datang di Ruang Obrolan Publik NULL.EXECUTIVE.</p>
+                    <p class="text-[9px] text-gray-600 font-mono mt-1">Gunakan bahasa yang sopan. Riwayat dienkripsi secara aman.</p>
+                </div>
+            </div>
+
+            <!-- Input Chat Box -->
+            <form onsubmit="sendMessage(event)" class="mt-4 flex gap-3">
+                <div class="flex-1 flex items-center bg-[#0d0c15] border border-gray-800 rounded-xl px-4 py-3">
+                    <input type="text" id="chatInput" placeholder="Ketik pesan di sini..." required autocomplete="off"
+                        class="bg-transparent w-full focus:outline-none text-white text-sm placeholder-gray-700">
+                </div>
+                <button type="submit" class="w-12 h-12 rounded-xl bg-red-600 hover:bg-red-700 flex items-center justify-center text-white transition-colors">
+                    <i data-lucide="send" class="w-5 h-5"></i>
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= SCREEN 7: ADMIN PANEL (CREATE ACCOUNT) ================= -->
+    <div id="adminPage" class="page bg-[#08080f] pb-24 page-hidden">
+        
+        <!-- Header Admin -->
+        <div class="w-full bg-[#0d0c15] border-b border-gray-900/60 px-5 py-4 flex items-center sticky top-0 z-50">
+            <button onclick="navigateFromMenu('dashboardPage')" class="text-gray-400 hover:text-white mr-4">
+                <i data-lucide="arrow-left" class="w-6 h-6"></i>
+            </button>
+            <div>
+                <h2 class="text-white font-extrabold text-base tracking-wider" style="font-family: 'Orbitron', sans-serif;">
+                    ADMIN CONTROL PANEL
+                </h2>
+                <span class="text-[10px] text-red-500 font-semibold block">Create Account & Privileges</span>
+            </div>
+        </div>
+
+        <div class="max-w-xl mx-auto p-4 space-y-5">
+            
+            <!-- Card Form Pembuat Akun -->
+            <div class="dashboard-card rounded-2xl p-5">
+                <h3 class="text-white text-sm font-bold tracking-wider mb-4 uppercase" style="font-family: 'Orbitron', sans-serif;">CREATE NEW ACCOUNT</h3>
+                
+                <form onsubmit="createUserAccount(event)" class="space-y-4">
+                    <div>
+                        <label class="text-[10px] text-gray-500 font-mono block mb-1">USERNAME</label>
+                        <input type="text" id="adminUser" placeholder="Masukkan username baru..." required autocomplete="off"
+                            class="bg-[#070912] border border-gray-800 rounded-xl px-4 py-3 w-full text-white text-xs focus:outline-none focus:border-red-500/40">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-500 font-mono block mb-1">PASSWORD</label>
+                        <input type="password" id="adminPass" placeholder="Masukkan password baru..." required
+                            class="bg-[#070912] border border-gray-800 rounded-xl px-4 py-3 w-full text-white text-xs focus:outline-none focus:border-red-500/40">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-500 font-mono block mb-1">ROLE LEVEL</label>
+                        <select id="adminRole" class="bg-[#070912] border border-gray-800 rounded-xl px-4 py-3 w-full text-white text-xs focus:outline-none focus:border-red-500/40">
+                            <option value="Developer">Developer</option>
+                            <option value="Admin">Admin</option>
+                            <option value="Premium">Premium</option>
+                            <option value="Regular">Regular</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-red-600 hover:bg-red-700 font-bold text-xs tracking-widest text-white uppercase rounded-xl transition-all">
+                        Register Account
+                    </button>
+                </form>
+            </div>
+
+            <!-- List Akun Terdaftar -->
+            <div class="dashboard-card rounded-2xl p-5">
+                <h3 class="text-white text-sm font-bold tracking-wider mb-4 uppercase" style="font-family: 'Orbitron', sans-serif;">REGISTERED ACCOUNTS</h3>
+                <div id="accountsList" class="space-y-3 max-h-60 overflow-y-auto">
+                    <!-- List terisi dinamis -->
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= MODAL: ADD SENDER W/ PAIRING CODE (Simulasi Whatsapp Web) ================= -->
+    <div id="senderModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm hidden">
+        <div class="w-full max-w-sm dashboard-card rounded-3xl p-6 border-red-500/30">
+            
+            <div class="flex justify-between items-center mb-5">
+                <h3 class="text-white text-sm font-bold tracking-wider uppercase" style="font-family: 'Orbitron', sans-serif;">WhatsApp Linker</h3>
+                <button onclick="closeAddSenderModal()" class="text-gray-500 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Step 1: Input Nomor WhatsApp Pengirim -->
+            <div id="senderInputStep">
+                <p class="text-xs text-gray-400 mb-4 leading-relaxed">
+                    Tautkan akun WhatsApp Anda untuk mengirim bug. Nomor wajib diawali kode negara (misal: **`+628...`**).
+                </p>
+                <div class="space-y-4">
+                    <div class="flex items-center bg-[#070912] border border-gray-800 rounded-xl px-4 py-3">
+                        <input type="text" id="senderNumberInput" oninput="checkInputPlus(this)" placeholder="+628xxxxxxxxxxx" class="bg-transparent w-full focus:outline-none text-white text-xs font-mono">
+                    </div>
+                    <button onclick="processSenderPairing()" class="w-full py-3.5 bg-red-600 hover:bg-red-700 font-bold text-xs tracking-widest text-white uppercase rounded-xl transition-colors">
+                        Generate Link Code
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Proses Loading Autentikasi -->
+            <div id="senderLoadingStep" class="hidden flex flex-col items-center justify-center py-6">
+                <div class="w-10 h-10 rounded-full border-2 border-red-500 border-t-transparent animate-spin mb-4"></div>
+                <p class="text-xs text-gray-400 font-mono">Menghubungkan ke Whatsapp Web...</p>
+            </div>
+
+            <!-- Step 3: Tampilan Kode Tautan (Pairing Code) -->
+            <div id="senderPairingStep" class="hidden text-center space-y-4">
+                <p class="text-xs text-gray-400">Masukkan kode penautan di bawah ini pada WhatsApp di HP Anda (**Tautkan Perangkat** &rarr; **Tautkan dengan nomor telepon**):</p>
+                
+                <!-- Display Pairing Code -->
+                <div class="py-3 bg-red-950/20 border border-red-500/20 rounded-xl">
+                    <span id="displayPairingCode" class="text-xl font-black text-red-500 tracking-[0.25em] font-mono"></span>
+                </div>
+
+                <p class="text-[10px] text-gray-500 font-mono">Sistem akan menyetujui koneksi dalam beberapa detik...</p>
+                <div class="h-1 w-full bg-gray-900 rounded-full overflow-hidden">
+                    <div class="h-full bg-red-600 animate-pulse" style="width: 75%;"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ================= MODAL: BUG BERHASIL TERKIRIM (SESUAI GAMBAR) ================= -->
+    <div id="successBugModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 popup-success-backdrop hidden">
+        <div class="w-full max-w-sm popup-success-card rounded-3xl p-6 text-center space-y-6">
+            
+            <!-- Lingkaran Centang Hijau Menyala -->
+            <div class="flex justify-center">
+                <div class="w-20 h-20 rounded-full circle-check-green flex items-center justify-center text-white">
+                    <i data-lucide="check" class="w-10 h-10"></i>
+                </div>
+            </div>
+
+            <!-- Header Teks -->
+            <div class="space-y-1">
+                <h3 class="text-white text-2xl font-bold tracking-wide">Bug Terkirim</h3>
+                <p class="text-xs text-gray-400 font-medium">Bug berhasil dikirim ke target:</p>
+            </div>
+
+            <!-- Box Target Number Info -->
+            <div class="bg-[#181a24] border border-white/5 rounded-2xl p-4 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-500">
+                    <i data-lucide="smartphone" class="w-5 h-5"></i>
+                </div>
+                <div class="text-left font-mono">
+                    <span id="displayTargetSent" class="text-white text-sm font-bold tracking-wider"></span>
+                </div>
+            </div>
+
+            <!-- Tombol Selesai Green -->
+            <button onclick="closeSuccessBugModal()" class="btn-selesai-green w-full py-4 rounded-xl text-white font-extrabold text-sm tracking-wider uppercase flex items-center justify-center gap-2">
+                <span>SELESAI</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+
+            <!-- Watermark @nexuucutive -->
+            <div class="pt-2">
+                <span class="text-[10px] text-gray-600 watermark-font uppercase">@nexuucutive</span>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ================= PANEL NAVIGASI BAWAH (PERSISTEN) ================= -->
+    <div id="footerNavigation" class="bottom-nav fixed bottom-0 left-0 right-0 py-3 z-40 hidden">
+        <div class="max-w-md mx-auto flex justify-around items-center">
+            <!-- Home Tab -->
+            <button id="navHomeTab" onclick="switchMainPage('dashboardPage')" class="flex flex-col items-center gap-1 text-red-500 transition-colors">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold tracking-widest uppercase">Home</span>
+            </button>
+            
+            <!-- WhatsApp Tab -->
+            <button id="navWATab" onclick="switchMainPage('whatsappPage')" class="flex flex-col items-center gap-1 text-gray-500 hover:text-violet-400 transition-colors">
+                <i data-lucide="message-circle" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold tracking-widest uppercase">WhatsApp</span>
+            </button>
+
+            <!-- Tools Tab -->
+            <button class="flex flex-col items-center gap-1 text-gray-500 hover:text-violet-400 transition-colors">
+                <i data-lucide="wrench" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold tracking-widest uppercase">Tools</span>
+            </button>
+
+            <!-- Anime Tab -->
+            <button class="flex flex-col items-center gap-1 text-gray-500 hover:text-violet-400 transition-colors">
+                <i data-lucide="film" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold tracking-widest uppercase">Anime</span>
+            </button>
+        </div>
+    </div>
+
+
+    <!-- ================= SCRIPT LOGIKA UTAMA ================= -->
+    <script>
+        // Inisialisasi ikon Lucide
+        lucide.createIcons();
+
+        // Database Akun Lokal (localStorage)
+        let localAccounts = JSON.parse(localStorage.getItem('null_exec_accounts')) || [
+            { user: "riski12", pass: "riski9812", role: "Developer" }
+        ];
+
+        let currentUser = null;
+        let currentRole = "Developer";
+        let activePageBeforeMenu = 'dashboardPage';
+        let isSenderConnected = false;
+        let activeSenderNumber = "";
+        let selectedBugType = "DELAY HARD";
+
+        // Firebase Configuration (Fallback ke model database cepat)
+        let db = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        try {
+            if (typeof __firebase_config !== 'undefined') {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+            }
+        } catch (err) {
+            console.log("Firebase tidak terkonfigurasi. Menggunakan data simulasi lokal berkecepatan tinggi.");
+        }
+
+        // Jalankan list akun admin pertama kali
+        renderAdminAccounts();
+
+        // Validasi input nomor wajib diawali '+'
+        function checkInputPlus(element) {
+            let val = element.value;
+            if (val.length > 0 && !val.startsWith('+')) {
+                element.value = '+' + val.replace(/[^\d]/g, '');
+            }
+        }
+
+        // KUSTOM TOAST NOTIFIKASI SYSTEM
+        function showNotification(message, type = 'error') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const bgColor = type === 'success' ? 'bg-emerald-950/90 border-emerald-500/40' : 'bg-red-950/90 border-red-500/40';
+            const textColor = type === 'success' ? 'text-emerald-400' : 'text-red-400';
+            const icon = type === 'success' ? 'check-circle' : 'alert-circle';
+
+            toast.className = `flex items-center gap-3 p-4 rounded-xl border ${bgColor} ${textColor} shadow-2xl transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `
+                <i data-lucide="${icon}" class="w-5 h-5 flex-shrink-0"></i>
+                <span class="text-xs font-bold tracking-wide">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            // Slide in
+            setTimeout(() => {
+                toast.classList.add('toast-active');
+            }, 10);
+
+            // Slide out & Hapus
+            setTimeout(() => {
+                toast.classList.remove('toast-active');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 4000);
+        }
+
+        // Tampilkan & Sembunyikan Password
+        function togglePasswordVisibility() {
+            const passwordField = document.getElementById('password');
+            const eyeIcon = document.getElementById('eyeIcon');
+            
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                eyeIcon.setAttribute('data-lucide', 'eye');
+            } else {
+                passwordField.type = 'password';
+                eyeIcon.setAttribute('data-lucide', 'eye-off');
+            }
+            lucide.createIcons();
+        }
+
+        // Autentikasi Pengguna
+        function handleLoginValidation(event) {
+            event.preventDefault();
+            const usernameInput = document.getElementById('username').value.trim();
+            const passwordInput = document.getElementById('password').value.trim();
+            const statusMessage = document.getElementById('statusMessage');
+
+            statusMessage.classList.add('hidden');
+
+            // Cari akun di database lokal
+            const foundAccount = localAccounts.find(acc => acc.user === usernameInput && acc.pass === passwordInput);
+
+            if (foundAccount) {
+                currentUser = foundAccount.user;
+                currentRole = foundAccount.role;
+
+                // Transisi ke Video Loading
+                document.getElementById('loginPage').classList.replace('page-active', 'page-hidden');
+                document.getElementById('videoPage').classList.replace('page-hidden', 'page-active');
+
+                const videoPlayer = document.getElementById('loadingVideo');
+                videoPlayer.currentTime = 0;
+                videoPlayer.play().catch(error => {
+                    console.log("Autoplay didukung.");
+                });
+
+                // Setelah video loading selesai (5 detik), arahkan ke Dashboard
+                setTimeout(() => {
+                    videoPlayer.pause();
+                    document.getElementById('videoPage').classList.replace('page-active', 'page-hidden');
+                    document.getElementById('dashboardPage').classList.replace('page-hidden', 'page-active');
+                    
+                    // Aktifkan Navigasi Bawah
+                    document.getElementById('footerNavigation').classList.remove('hidden');
+                    
+                    // Perbarui info akun di layar
+                    document.getElementById('displayUsername').innerText = currentUser;
+                    document.getElementById('displayRole').innerText = currentRole;
+
+                    switchMainPage('dashboardPage');
+                    initChatPublic(); // Muat Chat dengan instan
+                }, 5000);
+
+            } else {
+                statusMessage.innerText = "ACCESS DENIED: INVALID USERNAME OR PASSWORD";
+                statusMessage.classList.add('bg-red-500/10', 'border-red-500/30', 'text-red-500');
+                statusMessage.classList.remove('hidden');
+            }
+        }
+
+        // Alih Halaman Navigasi Bawah
+        function switchMainPage(pageId) {
+            document.getElementById('dashboardPage').classList.add('page-hidden');
+            document.getElementById('dashboardPage').classList.remove('page-active');
+            document.getElementById('whatsappPage').classList.add('page-hidden');
+            document.getElementById('whatsappPage').classList.remove('page-active');
+            document.getElementById('chatPage').classList.add('page-hidden');
+            document.getElementById('chatPage').classList.remove('page-active');
+            document.getElementById('adminPage').classList.add('page-hidden');
+            document.getElementById('adminPage').classList.remove('page-active');
+
+            document.getElementById(pageId).classList.remove('page-hidden');
+            document.getElementById(pageId).classList.add('page-active');
+
+            const homeTab = document.getElementById('navHomeTab');
+            const waTab = document.getElementById('navWATab');
+
+            if (pageId === 'dashboardPage') {
+                homeTab.className = "flex flex-col items-center gap-1 text-red-500 transition-colors";
+                waTab.className = "flex flex-col items-center gap-1 text-gray-500 hover:text-violet-400 transition-colors";
+            } else if (pageId === 'whatsappPage') {
+                homeTab.className = "flex flex-col items-center gap-1 text-gray-500 hover:text-violet-400 transition-colors";
+                waTab.className = "flex flex-col items-center gap-1 text-red-500 transition-colors";
+            } else {
+                homeTab.className = "flex flex-col items-center gap-1 text-gray-500 transition-colors";
+                waTab.className = "flex flex-col items-center gap-1 text-gray-500 transition-colors";
+            }
+            activePageBeforeMenu = pageId;
+
+            // Pastikan audio/video di whatsapp panel terputar jika membuka panel WA
+            if (pageId === 'whatsappPage') {
+                const pVideo = document.getElementById('panelVideo');
+                pVideo.play().catch(() => {});
+            }
+        }
+
+        // Open & Close Menu Samping
+        function openMiyakoMenu() {
+            document.getElementById(activePageBeforeMenu).classList.replace('page-active', 'page-hidden');
+            document.getElementById('footerNavigation').classList.add('hidden');
+            document.getElementById('menuPage').classList.replace('page-hidden', 'page-active');
+        }
+
+        function closeMiyakoMenu() {
+            document.getElementById('menuPage').classList.replace('page-active', 'page-hidden');
+            document.getElementById(activePageBeforeMenu).classList.replace('page-hidden', 'page-active');
+            document.getElementById('footerNavigation').classList.remove('hidden');
+        }
+
+        function navigateFromMenu(targetPageId) {
+            activePageBeforeMenu = targetPageId;
+            document.getElementById('menuPage').classList.replace('page-active', 'page-hidden');
+            document.getElementById(targetPageId).classList.replace('page-hidden', 'page-active');
+            document.getElementById('footerNavigation').classList.remove('hidden');
+            switchMainPage(targetPageId);
+        }
+
+        // ================= MANAJEMEN PENYANDING SENDER (PAIRING PROCESS) =================
+        function openAddSenderModal() {
+            document.getElementById('senderModal').classList.remove('hidden');
+            document.getElementById('senderInputStep').classList.remove('hidden');
+            document.getElementById('senderLoadingStep').classList.add('hidden');
+            document.getElementById('senderPairingStep').classList.add('hidden');
+            document.getElementById('senderNumberInput').value = "";
+        }
+
+        function closeAddSenderModal() {
+            document.getElementById('senderModal').classList.add('hidden');
+        }
+
+        function processSenderPairing() {
+            const num = document.getElementById('senderNumberInput').value.trim();
+            if (num.length < 9 || !num.startsWith('+')) {
+                showNotification("Nomor WhatsApp pengirim wajib diisi diawali dengan tanda + !", "error");
+                return;
+            }
+
+            // Transisi ke Loading
+            document.getElementById('senderInputStep').classList.add('hidden');
+            document.getElementById('senderLoadingStep').classList.remove('hidden');
+
+            setTimeout(() => {
+                // Sembunyikan loading dan buat kode penautan unik
+                document.getElementById('senderLoadingStep').classList.add('hidden');
+                document.getElementById('senderPairingStep').classList.remove('hidden');
+
+                const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+                let code = "";
+                for (let i = 0; i < 8; i++) {
+                    if (i === 3 || i === 6) code += "-";
+                    code += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                document.getElementById('displayPairingCode').innerText = code;
+
+                // Selesaikan penautan perangkat dalam 6 detik
+                setTimeout(() => {
+                    isSenderConnected = true;
+                    activeSenderNumber = num;
+
+                    // Perbarui visual sender card di WA Panel
+                    document.getElementById('senderStatusColor').className = "w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400";
+                    document.getElementById('senderStatusText').innerHTML = `1 Sender Aktif (<span class="text-emerald-400">TERTAUT</span>)`;
+                    
+                    document.getElementById('senderConnectedPreview').className = "flex items-center gap-3 p-4 border border-dashed border-emerald-500/30 rounded-xl bg-emerald-500/5";
+                    document.getElementById('senderConnectedPreview').innerHTML = `
+                        <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400">
+                            <i data-lucide="smartphone" class="w-4 h-4"></i>
+                        </div>
+                        <div class="text-left">
+                            <p class="text-white text-xs font-bold tracking-wider">${activeSenderNumber}</p>
+                            <p class="text-[10px] text-emerald-500 font-mono">Whatsapp Web Linked</p>
+                        </div>
+                    `;
+
+                    // Update Badge Panel
+                    const badge = document.getElementById('panelSenderBadge');
+                    badge.className = "ml-auto bg-emerald-500/20 text-emerald-400 text-[10px] font-mono px-2 py-0.5 rounded border border-emerald-500/30";
+                    badge.innerText = "SENDER ACTIVE";
+
+                    // Update Senders Count on Dashboard
+                    document.getElementById('displayActiveSendersCount').innerText = "1";
+
+                    lucide.createIcons();
+                    closeAddSenderModal();
+                    showNotification("Perangkat pengirim berhasil tertaut!", "success");
+                }, 6000);
+
+            }, 2000);
+        }
+
+        // Selection Target WA (Number / Group)
+        function setTargetType(type) {
+            const numBtn = document.getElementById('targetNumberBtn');
+            const grpBtn = document.getElementById('targetGroupBtn');
+            const input = document.getElementById('targetInput');
+
+            if (type === 'number') {
+                numBtn.className = "py-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold uppercase transition-all bg-red-600/95 text-white shadow-lg shadow-red-600/10";
+                grpBtn.className = "py-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold text-gray-500 hover:text-gray-300 transition-all uppercase";
+                input.placeholder = "e.g. +628xxxxxxxxxxx";
+            } else {
+                grpBtn.className = "py-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold uppercase transition-all bg-red-600/95 text-white shadow-lg shadow-red-600/10";
+                numBtn.className = "py-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold text-gray-500 hover:text-gray-300 transition-all uppercase";
+                input.placeholder = "e.g. +120363234928374928@g.us";
+            }
+        }
+
+        // Pilihan Bug Menu dengan Neon Merah Menyala
+        function selectBug(element, bugName) {
+            const cards = document.querySelectorAll('.bug-card');
+            cards.forEach(card => {
+                card.classList.remove('bug-card-active');
+                card.querySelector('i').classList.replace('text-red-500', 'text-red-500/50');
+                card.querySelector('span').classList.replace('text-white', 'text-gray-400');
+            });
+
+            element.classList.add('bug-card-active');
+            element.querySelector('i').classList.replace('text-red-500/50', 'text-red-500');
+            element.querySelector('span').classList.replace('text-gray-400', 'text-white');
+            selectedBugType = bugName;
+        }
+
+        // Eksekusi serangan bug
+        function triggerAttack() {
+            // 1. Validasi Sender Wajib
+            if (!isSenderConnected) {
+                showNotification("Gagal: Harap sambungkan perangkat (Add Sender) terlebih dahulu!", "error");
+                return;
+            }
+
+            // 2. Validasi Nomor Target
+            const target = document.getElementById('targetInput').value.trim();
+            if (!target) {
+                showNotification("Gagal: Harap masukkan nomor target bug!", "error");
+                return;
+            }
+
+            if (!target.startsWith('+')) {
+                showNotification("Gagal: Nomor target wajib diawali dengan simbol '+'!", "error");
+                return;
+            }
+
+            // Picu Modal Sukses Sesuai Screenshot
+            document.getElementById('displayTargetSent').innerText = target;
+            document.getElementById('successBugModal').classList.remove('hidden');
+        }
+
+        function closeSuccessBugModal() {
+            document.getElementById('successBugModal').classList.add('hidden');
+            document.getElementById('targetInput').value = "";
+        }
+
+        // ================= SISTEM CHAT PUBLIK (In-Memory High Speed & Firestore) =================
+        let chatMessages = [
+            { sender: "System", text: "Selamat Datang di Obrolan Global Server.", role: "Server" },
+            { sender: "Miyako", text: "Hallo! Silakan gunakan room chat dengan tertib.", role: "Owner" }
+        ];
+
+        function initChatPublic() {
+            const chatBox = document.getElementById('chatContainer');
+            
+            // Bersihkan sisa render
+            chatBox.innerHTML = `
+                <div class="p-4 bg-red-950/20 border border-red-500/10 rounded-2xl text-center">
+                    <p class="text-xs text-red-400 font-medium">Selamat datang di Ruang Obrolan Publik NULL.EXECUTIVE.</p>
+                    <p class="text-[9px] text-gray-600 font-mono mt-1">Gunakan bahasa yang sopan. Riwayat dienkripsi secara aman.</p>
+                </div>
+            `;
+
+            // Muat dari Firestore jika aktif
+            if (db) {
+                db.collection('artifacts').doc(appId).collection('public').doc('data').collection('chatMessages')
+                    .onSnapshot((snapshot) => {
+                        snapshot.docChanges().forEach((change) => {
+                            if (change.type === "added") {
+                                const data = change.doc.data();
+                                renderSingleMessage(data.sender, data.text, data.role);
+                            }
+                        });
+                    }, (err) => {
+                        console.log("Membatasi pembacaan Firestore. Fallback ke In-Memory.");
+                    });
+            } else {
+                // Tampilkan pesan in-memory secara instan tanpa delay
+                chatMessages.forEach(msg => {
+                    renderSingleMessage(msg.sender, msg.text, msg.role);
+                });
+            }
+        }
+
+        function renderSingleMessage(sender, text, role) {
+            const chatBox = document.getElementById('chatContainer');
+            const isMe = sender === currentUser;
+
+            const div = document.createElement('div');
+            div.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'} space-y-1`;
+
+            let roleClass = "text-gray-500";
+            if (role === "Developer" || role === "Owner") roleClass = "text-red-500 font-bold";
+            else if (role === "Admin") roleClass = "text-pink-500 font-bold";
+            else if (role === "Premium") roleClass = "text-amber-500 font-bold";
+
+            div.innerHTML = `
+                <div class="flex items-center gap-1 text-[10px] ${isMe ? 'flex-row-reverse' : ''}">
+                    <span class="text-white font-bold">${sender}</span>
+                    <span class="${roleClass} text-[8px] tracking-wider uppercase">[${role}]</span>
+                </div>
+                <div class="px-4 py-2.5 rounded-2xl max-w-xs text-xs font-medium ${isMe ? 'bg-red-600 text-white rounded-tr-none' : 'bg-[#151421] text-gray-200 rounded-tl-none'}">
+                    ${text}
+                </div>
+            `;
+
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function sendMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('chatInput');
+            const msgText = input.value.trim();
+            if (!msgText) return;
+
+            if (db) {
+                db.collection('artifacts').doc(appId).collection('public').doc('data').collection('chatMessages').add({
+                    sender: currentUser || "Guest",
+                    text: msgText,
+                    role: currentRole || "Regular",
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            } else {
+                renderSingleMessage(currentUser || "Guest", msgText, currentRole || "Regular");
+            }
+            input.value = "";
+        }
+
+        // ================= MANAJEMEN AKUN ADMIN (CREATE ACCOUNT) =================
+        function createUserAccount(event) {
+            event.preventDefault();
+            const userVal = document.getElementById('adminUser').value.trim();
+            const passVal = document.getElementById('adminPass').value.trim();
+            const roleVal = document.getElementById('adminRole').value;
+
+            // Pengecekan Duplikat
+            if (localAccounts.some(acc => acc.user === userVal)) {
+                showNotification("Gagal: Username tersebut sudah terdaftar!", "error");
+                return;
+            }
+
+            // Daftarkan Akun Baru
+            localAccounts.push({ user: userVal, pass: passVal, role: roleVal });
+            localStorage.setItem('null_exec_accounts', JSON.stringify(localAccounts));
+
+            document.getElementById('adminUser').value = "";
+            document.getElementById('adminPass').value = "";
+
+            renderAdminAccounts();
+            showNotification(`Registrasi Berhasil: ${userVal} (${roleVal})`, "success");
+        }
+
+        function renderAdminAccounts() {
+            const list = document.getElementById('accountsList');
+            list.innerHTML = "";
+
+            localAccounts.forEach((acc, index) => {
+                const div = document.createElement('div');
+                div.className = "flex items-center justify-between p-3 bg-[#0d0c15] border border-gray-800 rounded-xl";
+                div.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-red-600/10 border border-red-500/20 flex items-center justify-center text-red-500">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-white text-xs font-bold font-mono">${acc.user}</p>
+                            <p class="text-[9px] text-gray-500 font-mono">Role: <span class="text-red-400 font-bold">${acc.role}</span></p>
+                        </div>
+                    </div>
+                    ${index > 0 ? `
+                        <button onclick="deleteAccount(${index})" class="text-red-500 hover:text-red-400 p-1">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    ` : '<span class="text-[9px] text-gray-700 font-mono italic">Primary</span>'}
+                `;
+                list.appendChild(div);
+            });
+            lucide.createIcons();
+        }
+
+        function deleteAccount(index) {
+            localAccounts.splice(index, 1);
+            localStorage.setItem('null_exec_accounts', JSON.stringify(localAccounts));
+            renderAdminAccounts();
+            showNotification("Akun berhasil dihapus dari sistem.", "success");
+        }
+
+        // Logout Utama & Kembali Samping
+        function logOut() {
+            // Reset state input
+            document.getElementById('username').value = "";
+            document.getElementById('password').value = "";
+            document.getElementById('targetInput').value = "";
+            
+            // Sembunyikan navigasi bawah dan semua panel utama
+            document.getElementById('footerNavigation').classList.add('hidden');
+            document.getElementById('dashboardPage').classList.add('page-hidden');
+            document.getElementById('dashboardPage').classList.remove('page-active');
+            document.getElementById('whatsappPage').classList.add('page-hidden');
+            document.getElementById('whatsappPage').classList.remove('page-active');
+            document.getElementById('chatPage').classList.add('page-hidden');
+            document.getElementById('chatPage').classList.remove('page-active');
+            document.getElementById('adminPage').classList.add('page-hidden');
+            document.getElementById('adminPage').classList.remove('page-active');
+            document.getElementById('menuPage').classList.add('page-hidden');
+            document.getElementById('menuPage').classList.remove('page-active');
+
+            // Kembali ke layar login utama
+            document.getElementById('loginPage').classList.replace('page-hidden', 'page-active');
+            currentUser = null;
+        }
+
+        function logOutSystem() {
+            closeMiyakoMenu();
+            logOut();
+        }
+    </script>
+</body>
+</html>
